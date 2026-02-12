@@ -1,0 +1,106 @@
+--// SERVICES
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Player = Players.LocalPlayer
+
+--// CAPTION DOORS GỐC (MÀU XANH LÁ NHẠT)
+task.spawn(function()
+    local Caption = require(Player.PlayerGui.MainUI.Initiator.Main_Game)
+    Caption:caption("Endless Mode Actived!", true)
+    task.wait(2.5)
+    Caption:caption("Script by LTDT_Legacy (#Smile)", true)
+end)
+
+--// WATERMARK (GÓC TRÊN TRÁI)
+local gui = Instance.new("ScreenGui", Player.PlayerGui)
+gui.ResetOnSpawn = false
+
+local watermark = Instance.new("TextLabel", gui)
+watermark.Size = UDim2.fromScale(0.25,0.03)
+watermark.Position = UDim2.fromScale(0.01,0.01)
+watermark.BackgroundTransparency = 1
+watermark.TextScaled = true
+watermark.Font = Enum.Font.Gotham
+watermark.TextColor3 = Color3.fromRGB(255,255,255)
+watermark.Text = "Endless by LTDT_Legacy"
+
+--// LOAD ACHIEVEMENT SYSTEM
+pcall(function()
+    loadstring(game:HttpGet(
+        "https://raw.githubusercontent.com/DripCapybara/Test/refs/heads/main/Doors/Achievements.lua"
+    ))()
+end)
+
+pcall(function()
+    loadstring(game:HttpGet(
+        "https://raw.githubusercontent.com/DripCapybara/Test/main/Doors/Functions.lua"
+    ))()
+end)
+
+--// ENTITY IMAGE ID
+local IMAGE_ID = "rbxassetid://10694838474"
+
+--// FUNCTION GIVE ACHIEVEMENT
+local function giveAchievement(title, desc)
+    pcall(function()
+        game:GetService("ReplicatedStorage").GameStats.Achievement:FireServer({
+            Title = title,
+            Desc = desc,
+            Image = IMAGE_ID,
+            Reason = title
+        })
+    end)
+end
+
+--// ENTITY SPAWN WRAPPER
+local function spawnEntity(url, achievementName, achievementDesc)
+    task.spawn(function()
+        pcall(function()
+            loadstring(game:HttpGet(url))()
+            giveAchievement(achievementName, achievementDesc)
+        end)
+    end)
+end
+
+--// ENDLESS LOOP SPAWN (THEO TIMER)
+local entities = {
+    {
+        url = "https://raw.githubusercontent.com/DripCapybara/Doors-Mode-Remakes/refs/heads/main/Rebound.lua",
+        name = "Rebound Encounter",
+        desc = "You survived Rebound in Endless Mode."
+    },
+    {
+        url = "https://raw.githubusercontent.com/DripCapybara/Doors-Mode-Remakes/refs/heads/main/Overseer.lua",
+        name = "Overseer Watching",
+        desc = "Overseer has judged your survival."
+    },
+    {
+        url = "https://raw.githubusercontent.com/DripCapybara/Doors-Mode-Remakes/refs/heads/main/Matcher.lua",
+        name = "Matcher's Game",
+        desc = "You faced the Matcher in Endless Mode."
+    },
+    {
+        url = "https://raw.githubusercontent.com/check78/Entities/main/SilenceEndless.txt",
+        name = "Silence in the Dark",
+        desc = "You endured the Silence entity."
+    }
+}
+
+--// ENDLESS DIFFICULTY SYSTEM
+local delayTime = 25
+
+task.spawn(function()
+    while true do
+        task.wait(delayTime)
+
+        local pick = entities[math.random(#entities)]
+        spawnEntity(pick.url, pick.name, pick.desc)
+
+        -- Tăng độ khó dần
+        if delayTime > 8 then
+            delayTime = delayTime - 1
+        end
+    end
+end)
+
+print("[ENDLESS MODE] LTDT_Legacy Loaded")
